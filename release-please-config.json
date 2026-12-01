@@ -14,5 +14,6 @@
         }
       ]
     }
-  }
+  },
+  "include-component-in-tag": false
 }
