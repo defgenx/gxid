@@ -14,6 +14,13 @@ gleam test  # Run the tests
 gleam shell # Run an Erlang shell
 ```
 
+## Releasing
+
+Commits on `master` follow [Conventional Commits](https://www.conventionalcommits.org/).
+On every push to `master`, [release-please](https://github.com/googleapis/release-please)
+opens or updates a release pull request that bumps `gleam.toml` and `CHANGELOG.md`.
+Merging it tags the version, creates the GitHub release and publishes the package to Hex.
+
 ## Installation
 
 This package can be added to your Gleam project:
@@ -31,26 +38,32 @@ and its documentation can be found at <https://hexdocs.pm/gxid>.
 ```gleam
 import gxid.{type XID}
 
-let assert Ok(channel) = gxid.start()
-
-let xid: XID = gxid.generate(channel)
-let str_xid = xid
-              |> gxid.string()
+let xid: XID = gxid.new()
+let str_xid = gxid.string(xid)
 ```
+
+`gxid.new()` can be called from any number of processes at once; no process needs to be started first.
 
 ### From an existing XID
 
 ```gleam
-import gxid.{type XID}
+import gxid
 
-let xid: XID = gxid.parse("h8a8u4o00de6hq6tsc00")
-let str_xid = xid
-              |> gxid.string()
+let assert Ok(xid) = gxid.parse("9m4e2mr0ui3e8a215n4g")
+
+gxid.time(xid)       // 1300816219, seconds since the Unix epoch
+gxid.machine_id(xid) // 6354054
+gxid.pid(xid)        // 58408
+gxid.counter(xid)    // 4271561
 ```
+
+`gxid.parse` returns `Error(Nil)` for anything that is not a canonical 20-character xid.
+`gxid.from_bit_array` and `gxid.to_bit_array` convert from and to the 12-byte binary form,
+and `gxid.compare` sorts ids by creation time.
 
 ## About XID
 
-Xid uses the Mongo Object ID algorithm to generate globally unique ids with a different serialization (base64) to make
+Xid uses the Mongo Object ID algorithm to generate globally unique ids with a different serialization (base32hex) to make
 it shorter when transported as a string:
 https://docs.mongodb.org/manual/reference/object-id/
 
